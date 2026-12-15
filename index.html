@@ -68,7 +68,7 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
 .biz{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .logo{width:72px;height:72px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--softink);font-size:28px;font-weight:700}
 .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
-.biz h2{margin:0 0 4px}.biz p{margin:0 0 6px;font-size:15px}
+.biz h2{margin:0 0 4px}.biz p.person{font-size:14px;margin:2px 0 6px}.biz p{margin:0 0 6px;font-size:15px}
 .contact{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
 .contact a{text-decoration:none;overflow-wrap:anywhere}
 .empty{text-align:center;color:var(--muted);padding:32px}
@@ -93,7 +93,7 @@ details summary{cursor:pointer;font-weight:600}
 
 <script>
 {
-const KEY = 'emprendedores-demo-v3';
+const KEY = 'emprendedores-demo-v4';
 const LOGO = document.querySelector('.brand img').src;
 const MAXW = 50;
 const seed = () => ({
@@ -108,13 +108,13 @@ const seed = () => ({
     {id:8,user:'fletes_mario',pass:'demo',active:true}
   ],
   profiles: {
-    2:{name:'Llantas Juan',desc:'Reparamos y vendemos llantas para carro y moto. Alineado y balanceo en San Pablo de Heredia.',phone:'8888 1234',email:'llantasjuan@ejemplo.com',specs:['Arreglamos llantas','Mecánico de llantas','Alineado y balanceo'],logo:''},
-    3:{name:'Taller Ana',desc:'Taller mecánico familiar con más de 15 años de experiencia. Frenos, suspensión y diagnóstico computarizado.',phone:'2222 3333',email:'',specs:['Mecánica de frenos','Mecánico de precisión','Diagnóstico computarizado'],logo:''},
-    4:{name:'Vidrios CR',desc:'Hacemos vidrios, espejos y ventanas a la medida. Instalación a domicilio.',phone:'8777 4545',email:'ventas@vidrioscr.com',specs:['Hacemos vidrios','Espejos a la medida','Ventanas de aluminio'],logo:''},
-    5:{name:'Dulce Hogar',desc:'Repostería casera para cumpleaños, bodas y actividades de la iglesia. Pedidos con 3 días de anticipación.',phone:'8555 9090',email:'dulcehogar@ejemplo.com',specs:['Repostería','Queques para eventos','Bocadillos'],logo:''},
-    6:{name:'Electro Luis',desc:'Electricista certificado. Instalaciones residenciales y comerciales, revisión de cortos y tableros.',phone:'8999 1212',email:'',specs:['Electricista','Instalaciones eléctricas','Reparación de electrodomésticos'],logo:''},
-    7:{name:'Pinturas Carlos',desc:'Pintura de casas por dentro y por fuera, impermeabilización de techos.',phone:'',email:'carlospinta@ejemplo.com',specs:['Pintor de casas','Impermeabilización de techos'],logo:''},
-    8:{name:'Fletes Mario',desc:'Fletes y mudanzas dentro y fuera de Heredia con camión cerrado. Ayudantes para cargar y descargar. Servicio también fines de semana.',phone:'8666 7070',email:'fletesmario@ejemplo.com',specs:['Fletes','Mudanzas','Transporte de materiales','Acarreos'],logo:''}
+    2:{name:'Llantas Juan',contact:'Juan Mora',desc:'Reparamos y vendemos llantas para carro y moto. Alineado y balanceo en San Pablo de Heredia.',phone:'8888 1234',email:'llantasjuan@ejemplo.com',specs:['Arreglamos llantas','Mecánico de llantas','Alineado y balanceo'],logo:''},
+    3:{name:'Taller Ana',contact:'Ana Vargas',desc:'Taller mecánico familiar con más de 15 años de experiencia. Frenos, suspensión y diagnóstico computarizado.',phone:'2222 3333',email:'',specs:['Mecánica de frenos','Mecánico de precisión','Diagnóstico computarizado'],logo:''},
+    4:{name:'Vidrios CR',contact:'Luis Solís',desc:'Hacemos vidrios, espejos y ventanas a la medida. Instalación a domicilio.',phone:'8777 4545',email:'ventas@vidrioscr.com',specs:['Hacemos vidrios','Espejos a la medida','Ventanas de aluminio'],logo:''},
+    5:{name:'Dulce Hogar',contact:'Marta Jiménez',desc:'Repostería casera para cumpleaños, bodas y actividades de la iglesia. Pedidos con 3 días de anticipación.',phone:'8555 9090',email:'dulcehogar@ejemplo.com',specs:['Repostería','Queques para eventos','Bocadillos'],logo:''},
+    6:{name:'Electro Luis',contact:'Luis Chaves',desc:'Electricista certificado. Instalaciones residenciales y comerciales, revisión de cortos y tableros.',phone:'8999 1212',email:'',specs:['Electricista','Instalaciones eléctricas','Reparación de electrodomésticos'],logo:''},
+    7:{name:'Pinturas Carlos',contact:'Carlos Rojas',desc:'Pintura de casas por dentro y por fuera, impermeabilización de techos.',phone:'',email:'carlospinta@ejemplo.com',specs:['Pintor de casas','Impermeabilización de techos'],logo:''},
+    8:{name:'Fletes Mario',contact:'Mario Rojas',desc:'Fletes y mudanzas dentro y fuera de Heredia con camión cerrado. Ayudantes para cargar y descargar. Servicio también fines de semana.',phone:'8666 7070',email:'fletesmario@ejemplo.com',specs:['Fletes','Mudanzas','Transporte de materiales','Acarreos'],logo:''}
   },
   nextId: 9
 });
@@ -146,7 +146,7 @@ function nav() {
 let q = '';
 function inicio() {
   const cards = db.users.filter(u => u.active && db.profiles[u.id] && db.profiles[u.id].name && db.profiles[u.id].specs.length)
-    .map(u => ({...db.profiles[u.id], hay: norm([db.profiles[u.id].name, ...db.profiles[u.id].specs, db.profiles[u.id].desc].join(' '))}))
+    .map(u => ({...db.profiles[u.id], hay: norm([db.profiles[u.id].name, db.profiles[u.id].contact || '', ...db.profiles[u.id].specs, db.profiles[u.id].desc].join(' '))}))
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
   const menu = {};
   cards.forEach(c => c.specs.forEach(s => { const k = norm(s); menu[k] = menu[k] || [s, 0]; menu[k][1]++; }));
@@ -165,6 +165,7 @@ function inicio() {
       <div class="logo">${c.logo ? `<img src="${esc(c.logo)}" alt="Logo de ${esc(c.name)}">` : esc(c.name[0].toUpperCase())}</div>
       <div><h2>${esc(c.name)}</h2>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}
         <div class="chips mini">${c.specs.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+        ${c.contact ? `<p class="person">Contacto: <b>${esc(c.contact)}</b></p>` : ''}
         <div class="contact">${c.phone ? `<a href="tel:${esc(d)}">Tel. ${esc(c.phone)}</a><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</div>
       </div></article>`; }).join('')}</section>
   <p class="empty" id="empty" hidden></p>`;
@@ -214,6 +215,7 @@ function perfil() {
     <div class="logorow"><div class="logo" id="lprev"></div><div><label>Logo de su empresa <small class="muted">(JPG, PNG o WEBP, máximo 2 MB)</small><input type="file" id="lf" accept="image/jpeg,image/png,image/webp,image/gif"></label><button type="button" class="btn ghost sm" id="lrm">Quitar logo</button></div></div>
     <label>Descripción breve de lo que hace <small class="muted">(máximo ${MAXW} palabras)</small><textarea id="pd" rows="4">${esc(p.desc)}</textarea></label>
     <div class="counter" id="wc"></div>
+    <label>Nombre de la persona de contacto <input id="pc" maxlength="80" placeholder="ej. Juan Pérez" value="${esc(p.contact || '')}"></label>
     <div class="g2"><label>Teléfono de contacto <input id="pt" type="tel" placeholder="ej. 8888 8888" value="${esc(p.phone)}"></label><label>Correo de contacto <input id="pe" type="email" placeholder="ej. ventas@miempresa.com" value="${esc(p.email)}"></label></div>
     <label for="si">Especialidades: ¿qué ofrece? <small class="muted">(escriba una y presione Agregar o Enter)</small></label>
     <div class="entry"><input id="si" maxlength="40" placeholder="ej. Arreglamos llantas, Soy mecánico"><button type="button" class="btn ghost" id="sa">Agregar</button></div>
@@ -242,9 +244,10 @@ function perfil() {
   });
   $('pf').addEventListener('submit', e => {
     e.preventDefault(); add();
-    const v = {name: $('pn').value.trim(), desc: $('pd').value.replace(/\s+/g, ' ').trim(), phone: $('pt').value.trim(), email: $('pe').value.trim()};
+    const v = {name: $('pn').value.trim(), contact: $('pc').value.trim(), desc: $('pd').value.replace(/\s+/g, ' ').trim(), phone: $('pt').value.trim(), email: $('pe').value.trim()};
     const errs = [];
     if (!v.name) errs.push('Escriba el nombre del emprendimiento.');
+    if (!v.contact) errs.push('Escriba el nombre de la persona de contacto.');
     if (words(v.desc) > MAXW) errs.push(`La descripción tiene ${words(v.desc)} palabras; el máximo es ${MAXW}.`);
     if (v.phone && !/^[0-9 +()\-]{7,20}$/.test(v.phone)) errs.push('El teléfono solo puede tener números, espacios, +, ( ) y guiones.');
     if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errs.push('El correo no es válido.');
