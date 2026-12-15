@@ -119,7 +119,16 @@ const seed = () => ({
   nextId: 9
 });
 let db, me = null, flash = null;
-const load = () => { try { db = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { db = seed(); } };
+const load = () => {
+  try {
+    db = JSON.parse(localStorage.getItem(KEY));
+    if (!db) { // trae lo guardado en la versión anterior y le agrega los contactos de ejemplo
+      const old = JSON.parse(localStorage.getItem('emprendedores-demo-v3'));
+      if (old) { const s = seed(); for (const id in old.profiles) if (!old.profiles[id].contact && s.profiles[id]) old.profiles[id].contact = s.profiles[id].contact; db = old; }
+    }
+    db = db || seed();
+  } catch (e) { db = seed(); }
+};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
 load();
 try { me = JSON.parse(sessionStorage.getItem(KEY + '-me')); } catch (e) {}
