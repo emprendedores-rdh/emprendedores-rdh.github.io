@@ -54,6 +54,20 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
 .chip small{opacity:.7}
 .mini .chip{font-size:13px;padding:3px 10px}
 .chip button{border:0;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 0 0 3px}
+.wall{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px}
+.wall-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.wall-head h2{margin:0;font-size:18px}
+.see-all{background:none;border:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:0 4px}
+.wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.tile:hover{border-color:var(--brand);box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px)}
+.tile.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.tile-logo{width:72px;height:72px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#fff}
+.tile-logo img{width:100%;height:100%;object-fit:contain}
+.tile-name{font-size:13px;font-weight:600;text-align:center;line-height:1.25}
+.mono{width:100%;height:100%;display:grid;place-items:center;font-weight:700;font-size:24px;letter-spacing:.5px;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 35% 38%),hsl(calc(var(--h) + 30) 35% 28%))}
+@media(max-width:600px){.wall{padding:14px}.wall-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{padding:10px 4px}.tile-logo{width:56px;height:56px}.tile .mono{font-size:18px}.tile-name{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
 .hero{text-align:center;padding:28px 16px 12px;margin-bottom:16px;border-radius:16px;background:linear-gradient(135deg,#353d4a,#44606b);color:#fff}
 .hero>img{height:130px;width:auto;display:block;margin:0 auto 8px}
 .hero .btn{background:#fff;color:#2f3d49}.hero .btn:hover{background:#e7ecef}
@@ -66,7 +80,7 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
 .hero .chips{justify-content:center;max-width:900px;margin:16px auto}
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
 .biz{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.logo{width:72px;height:72px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--softink);font-size:28px;font-weight:700}
+.logo{width:72px;height:72px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--soft);color:var(--softink);font-size:28px;font-weight:700}.logo .mono{font-size:22px}
 .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
 .biz h2{margin:0 0 4px}.biz p.person{font-size:14px;margin:2px 0 6px}.biz p{margin:0 0 6px;font-size:15px}
 .contact{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
@@ -137,6 +151,8 @@ const setMe = id => { me = id; try { sessionStorage.setItem(KEY + '-me', JSON.st
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const stem = w => w.length > 4 ? w.replace(/(os|as|es|o|a|s)$/, '') : w;
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const hue = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 90; return 170 + h; };
 const words = s => s.trim() ? s.trim().split(/\s+/).length : 0;
 const user = () => db.users.find(u => u.id === me && u.active) || null;
 const app = document.getElementById('app');
@@ -157,21 +173,23 @@ function inicio() {
   const cards = db.users.filter(u => u.active && db.profiles[u.id] && db.profiles[u.id].name && db.profiles[u.id].specs.length)
     .map(u => ({...db.profiles[u.id], hay: norm([db.profiles[u.id].name, db.profiles[u.id].contact || '', ...db.profiles[u.id].specs, db.profiles[u.id].desc].join(' '))}))
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  const menu = {};
-  cards.forEach(c => c.specs.forEach(s => { const k = norm(s); menu[k] = menu[k] || [s, 0]; menu[k][1]++; }));
-  const menuList = Object.values(menu).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
   app.innerHTML = `
   <section class="hero">
     <img src="${LOGO}" alt="Escudo de la Red de Hombres del Centro Cristiano de Heredia">
     <h1>¿Qué anda buscando?</h1>
     <form class="search" role="search" id="sf"><input type="search" id="q" placeholder="ej. mecánico, llantas, vidrios, repostería…" autocomplete="off" aria-label="Buscar"><button class="btn">Buscar</button></form>
-    <div class="chips menu" id="menu"><button class="chip" data-q="">Todo</button>${menuList.map(m => `<button class="chip" data-q="${esc(m[0])}">${esc(m[0])}${m[1] > 1 ? ` <small>(${m[1]})</small>` : ''}</button>`).join('')}</div>
   </section>
+  ${cards.length ? `<section class="wall" aria-label="Empresas registradas">
+    <div class="wall-head"><h2>Empresas registradas</h2><button class="see-all" data-q="">Ver todas</button></div>
+    <div class="wall-grid" id="menu">${cards.map(c => `<button class="tile" data-q="${esc(c.name)}" title="${esc(c.name)}">
+      <span class="tile-logo">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : `<span class="mono" style="--h:${hue(c.name)}">${esc(initials(c.name))}</span>`}</span>
+      <span class="tile-name">${esc(c.name)}</span></button>`).join('')}</div>
+  </section>` : ''}
   <p class="muted" id="count"></p>
   <section class="res">${cards.map(c => {
     const d = c.phone.replace(/\D/g, ''); const wa = d.length === 8 ? '506' + d : d;
     return `<article class="biz" data-s="${esc(c.hay)}">
-      <div class="logo">${c.logo ? `<img src="${esc(c.logo)}" alt="Logo de ${esc(c.name)}">` : esc(c.name[0].toUpperCase())}</div>
+      <div class="logo">${c.logo ? `<img src="${esc(c.logo)}" alt="Logo de ${esc(c.name)}">` : `<span class="mono" style="--h:${hue(c.name)}">${esc(initials(c.name))}</span>`}</div>
       <div><h2>${esc(c.name)}</h2>${c.desc ? `<p>${esc(c.desc)}</p>` : ''}
         <div class="chips mini">${c.specs.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
         ${c.contact ? `<p class="person">Contacto: <b>${esc(c.contact)}</b></p>` : ''}
@@ -188,11 +206,11 @@ function inicio() {
     document.getElementById('count').textContent = n + (n === 1 ? ' emprendimiento' : ' emprendimientos') + (q.trim() ? ' para «' + q.trim() + '»' : '');
     const em = document.getElementById('empty'); em.hidden = n > 0;
     em.textContent = cards.length ? 'No encontramos resultados. Pruebe con otra palabra o toque una especialidad.' : 'Todavía no hay emprendimientos publicados.';
-    app.querySelectorAll('#menu .chip').forEach(c => c.classList.toggle('on', norm(c.dataset.q) === norm(q)));
+    app.querySelectorAll('#menu .tile').forEach(c => c.classList.toggle('on', !!q.trim() && norm(c.dataset.q) === norm(q)));
   };
   input.addEventListener('input', run);
   document.getElementById('sf').addEventListener('submit', e => { e.preventDefault(); run(); });
-  app.querySelectorAll('[data-q]').forEach(c => c.addEventListener('click', () => { input.value = c.dataset.q; run(); window.scrollTo({top: 0, behavior: 'smooth'}); }));
+  app.querySelectorAll('[data-q]').forEach(c => c.addEventListener('click', () => { input.value = c.dataset.q; run(); (c.classList.contains('tile') ? document.getElementById('count') : input).scrollIntoView({behavior: 'smooth', block: 'start'}); }));
   run();
 }
 
