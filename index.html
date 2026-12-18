@@ -58,16 +58,25 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
 .wall-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .wall-head h2{margin:0;font-size:18px}
 .see-all{background:none;border:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:0 4px}
-.wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
-.tile:hover{border-color:var(--brand);box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-2px)}
-.tile.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
-.tile-logo{width:72px;height:72px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#fff}
-.tile-logo img{width:100%;height:100%;object-fit:contain}
-.tile-name{font-size:13px;font-weight:600;text-align:center;line-height:1.25}
+.show{position:relative;height:200px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,light-dark(#f4f6f8,#1f2731),light-dark(#e7ecef,#26313c))}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:28px;padding:20px 64px;opacity:0;transform:scale(.97);transition:opacity .8s ease,transform .8s ease;pointer-events:none}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide-logo{width:140px;height:140px;flex:none;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.slide-logo img{width:100%;height:100%;object-fit:contain}
+.slide-logo .mono{font-size:44px}
+.slide-text{display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:420px}
+.slide-text b{font-size:24px;line-height:1.15}
+.slide-text span{color:var(--muted);font-size:15px}
+.slide-go{margin-top:6px;padding:8px 16px;min-height:40px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:26px;line-height:1;cursor:pointer;z-index:2}
+.nav:hover{border-color:var(--brand)}
+.prev{left:10px}.next{right:10px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dots button{width:10px;height:10px;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer}
+.dots button.on{background:var(--brand);width:26px;border-radius:5px}
 .mono{width:100%;height:100%;display:grid;place-items:center;font-weight:700;font-size:24px;letter-spacing:.5px;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 35% 38%),hsl(calc(var(--h) + 30) 35% 28%))}
-@media(max-width:600px){.wall{padding:14px}.wall-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{padding:10px 4px}.tile-logo{width:56px;height:56px}.tile .mono{font-size:18px}.tile-name{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+@media(max-width:600px){.wall{padding:14px}.show{height:300px}.slide{flex-direction:column;gap:12px;padding:16px 52px;text-align:center}.slide-text{align-items:center}.slide-logo{width:120px;height:120px}.slide-text b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.slide{transition:none;transform:none}}
 .hero{text-align:center;padding:28px 16px 12px;margin-bottom:16px;border-radius:16px;background:linear-gradient(135deg,#353d4a,#44606b);color:#fff}
 .hero>img{height:130px;width:auto;display:block;margin:0 auto 8px}
 .hero .btn{background:#fff;color:#2f3d49}.hero .btn:hover{background:#e7ecef}
@@ -179,11 +188,16 @@ function inicio() {
     <h1>¿Qué anda buscando?</h1>
     <form class="search" role="search" id="sf"><input type="search" id="q" placeholder="ej. mecánico, llantas, vidrios, repostería…" autocomplete="off" aria-label="Buscar"><button class="btn">Buscar</button></form>
   </section>
-  ${cards.length ? `<section class="wall" aria-label="Empresas registradas">
+  ${cards.length ? `<section class="wall" aria-label="Empresas registradas" aria-roledescription="carrusel">
     <div class="wall-head"><h2>Empresas registradas</h2><button class="see-all" data-q="">Ver todas</button></div>
-    <div class="wall-grid" id="menu">${cards.map(c => `<button class="tile" data-q="${esc(c.name)}" title="${esc(c.name)}">
-      <span class="tile-logo">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : `<span class="mono" style="--h:${hue(c.name)}">${esc(initials(c.name))}</span>`}</span>
-      <span class="tile-name">${esc(c.name)}</span></button>`).join('')}</div>
+    <div class="show" id="show">
+      ${cards.map((c, i) => `<div class="slide${i ? '' : ' on'}" aria-hidden="${i ? 'true' : 'false'}">
+        <span class="slide-logo">${c.logo ? `<img src="${esc(c.logo)}" alt="Logo de ${esc(c.name)}">` : `<span class="mono" style="--h:${hue(c.name)}">${esc(initials(c.name))}</span>`}</span>
+        <span class="slide-text"><b>${esc(c.name)}</b><span>${esc(c.specs.slice(0, 3).join(' · '))}</span><button class="btn slide-go" data-q="${esc(c.name)}">Ver ficha</button></span>
+      </div>`).join('')}
+      <button class="nav prev" aria-label="Anterior">‹</button><button class="nav next" aria-label="Siguiente">›</button>
+    </div>
+    <div class="dots" id="dots">${cards.map((c, i) => `<button aria-label="${esc(c.name)}" class="${i ? '' : 'on'}"></button>`).join('')}</div>
   </section>` : ''}
   <p class="muted" id="count"></p>
   <section class="res">${cards.map(c => {
@@ -206,12 +220,35 @@ function inicio() {
     document.getElementById('count').textContent = n + (n === 1 ? ' emprendimiento' : ' emprendimientos') + (q.trim() ? ' para «' + q.trim() + '»' : '');
     const em = document.getElementById('empty'); em.hidden = n > 0;
     em.textContent = cards.length ? 'No encontramos resultados. Pruebe con otra palabra o toque una especialidad.' : 'Todavía no hay emprendimientos publicados.';
-    app.querySelectorAll('#menu .tile').forEach(c => c.classList.toggle('on', !!q.trim() && norm(c.dataset.q) === norm(q)));
+    
   };
   input.addEventListener('input', run);
   document.getElementById('sf').addEventListener('submit', e => { e.preventDefault(); run(); });
-  app.querySelectorAll('[data-q]').forEach(c => c.addEventListener('click', () => { input.value = c.dataset.q; run(); (c.classList.contains('tile') ? document.getElementById('count') : input).scrollIntoView({behavior: 'smooth', block: 'start'}); }));
+  app.querySelectorAll('[data-q]').forEach(c => c.addEventListener('click', () => { input.value = c.dataset.q; run(); (c.classList.contains('slide-go') ? document.getElementById('count') : input).scrollIntoView({behavior: 'smooth', block: 'start'}); }));
   run();
+  carousel();
+}
+
+let showTimer = null;
+function carousel() {
+  clearInterval(showTimer);
+  const show = document.getElementById('show'); if (!show) return;
+  const slides = [...show.querySelectorAll('.slide')], dots = [...document.querySelectorAll('#dots button')];
+  let i = 0, paused = false;
+  const go = n => {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+  };
+  show.querySelector('.prev').addEventListener('click', () => go(i - 1));
+  show.querySelector('.next').addEventListener('click', () => go(i + 1));
+  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+  const wall = show.closest('.wall');
+  wall.addEventListener('mouseenter', () => paused = true);
+  wall.addEventListener('mouseleave', () => paused = false);
+  wall.addEventListener('focusin', () => paused = true);
+  wall.addEventListener('focusout', () => paused = false);
+  if (slides.length > 1) showTimer = setInterval(() => { if (!paused && document.getElementById('show') === show) go(i + 1); }, 3500);
 }
 
 /* ---------- Ingresar ---------- */
